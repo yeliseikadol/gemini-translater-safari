@@ -8,6 +8,12 @@
 только локально в браузере (`chrome.storage.local`) и никуда, кроме API Google, не
 отправляется.
 
+## Как выглядит
+
+| Popup | Настройки |
+| :---: | :---: |
+| <img src="docs/screenshots/popup.png" width="320" alt="Popup расширения" /> | <img src="docs/screenshots/options.png" width="320" alt="Страница настроек" /> |
+
 ## Возможности
 
 - Перевод текущей страницы EN→RU одним кликом.
@@ -45,7 +51,7 @@ xcrun safari-web-extension-converter /путь/к/gemini-translater-safari
 
 ## Получение ключа Gemini API
 
-1. Зайдите на <https://aistudio.google.com/apikey>.
+1. Зайдите на <https://aistudio.google.com/app/apikey>.
 2. Создайте ключ (**Create API key**) и скопируйте его.
 3. Откройте настройки расширения (значок расширения → «Настройки», либо кнопка
    настроек в popup), вставьте ключ и сохраните.
