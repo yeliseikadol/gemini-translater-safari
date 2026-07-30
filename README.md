@@ -24,30 +24,18 @@
 
 ## Установка
 
-### Chrome / Edge / Brave / другие на Chromium
+Работает в Chrome, Edge, Brave и других браузерах на Chromium.
 
 1. Скачайте проект:
    - либо кнопкой **Code → Download ZIP** на GitHub и распакуйте,
    - либо через git:
      ```bash
-     git clone https://github.com/yeliseikadol/gemini-translater-safari.git
+     git clone https://github.com/yeliseikadol/gemini-translator-chrome-extension.git
      ```
 2. Откройте `chrome://extensions` (в Edge — `edge://extensions`).
 3. Включите **Режим разработчика** (Developer mode) в правом верхнем углу.
 4. Нажмите **Загрузить распакованное расширение** (Load unpacked) и выберите
    папку с проектом.
-
-### Safari (macOS)
-
-Safari не грузит распакованные расширения напрямую — их нужно обернуть в
-приложение через инструмент Apple:
-
-```bash
-xcrun safari-web-extension-converter /путь/к/gemini-translater-safari
-```
-
-Откроется проект в Xcode — запустите его, затем включите расширение в
-**Safari → Настройки → Расширения**. Требуется установленный Xcode.
 
 ## Получение ключа Gemini API
 
