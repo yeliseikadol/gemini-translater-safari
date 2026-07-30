@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="theme.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        width: 300px;
+        margin: 0;
+        padding: 16px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-size: 14px;
+        line-height: 1.4;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ---- Header: gives the popup an identity ---- */
+      .header {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin-bottom: 16px;
+      }
+      .header .logo {
+        flex: none;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+      }
+      .header h1 {
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        margin: 0;
+      }
+      .header .subtitle {
+        margin-top: 1px;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        opacity: 0.55;
+      }
+
+      /* ---- Buttons ---- */
+      button {
+        width: 100%;
+        /* 11px padding + ~18px line = 40px tall — desktop min hit area */
+        padding: 11px 12px;
+        margin: 4px 0;
+        font-size: 14px;
+        font-weight: 500;
+        border: none;
+        border-radius: 10px;
+        /* Subtle gradient + accent-tinted shadow so it reads as a real button */
+        background: var(--btn-gradient);
+        color: #fff;
+        cursor: pointer;
+        box-shadow: var(--btn-shadow);
+        /* Specific properties only — never `all` */
+        transition: scale 0.1s cubic-bezier(0.2, 0, 0, 1),
+          filter 0.15s ease, box-shadow 0.15s ease;
+      }
+      /* Hover only where there's a real pointer — avoids sticky hover on touch */
+      @media (hover: hover) and (pointer: fine) {
+        button:hover:not(:disabled) {
+          filter: brightness(1.05);
+        }
+      }
+      /* Tactile press feedback */
+      button:active:not(:disabled) {
+        scale: 0.97;
+        box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05),
+          0 1px 3px rgba(214, 31, 105, 0.24);
+      }
+      button.secondary {
+        background: transparent;
+        color: inherit;
+        /* Hairline via inset shadow so it adapts to light/dark */
+        box-shadow: inset 0 0 0 1px var(--hairline);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        button.secondary:hover:not(:disabled) {
+          filter: none;
+          background: rgba(128, 128, 128, 0.08);
+        }
+      }
+      button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+
+      /* ---- Panel: groups the per-site settings ---- */
+      .panel {
+        margin-top: 12px;
+        padding: 4px 12px;
+        border-radius: 12px;
+        background: var(--panel);
+        box-shadow: inset 0 0 0 1px var(--hairline);
+      }
+
+      /* ---- Toggle switch (replaces the default checkbox) ---- */
+      .toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        font-size: 13px;
+        cursor: pointer;
+        user-select: none;
+      }
+      .toggle .toggle-label {
+        flex: 1;
+      }
+      .toggle .site {
+        opacity: 0.55;
+      }
+      /* Real, focusable checkbox — visually hidden, semantics intact */
+      .switch-input {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .switch {
+        flex: none;
+        position: relative;
+        width: 38px;
+        height: 22px;
+        border-radius: 999px;
+        background: rgba(128, 128, 128, 0.3);
+        transition: background-color 0.2s cubic-bezier(0.2, 0, 0, 1);
+      }
+      .switch::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        /* ease-out custom curve — snappy, responsive slide */
+        transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+      }
+      .switch-input:checked + .switch {
+        background: var(--accent);
+      }
+      .switch-input:checked + .switch::after {
+        transform: translateX(16px);
+      }
+      .switch-input:focus-visible + .switch {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* ---- Auto-translate status line ---- */
+      #autoInfo {
+        margin: 0 0 8px 2px;
+        font-size: 12px;
+        opacity: 0.75;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      /* Status dot mirrors the toolbar badge colors */
+      .dot {
+        flex: none;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: rgba(128, 128, 128, 0.5);
+        box-shadow: 0 0 0 3px rgba(128, 128, 128, 0.12);
+        transition: background-color 0.2s ease, box-shadow 0.2s ease;
+      }
+      .dot.green {
+        background: #34a853;
+        box-shadow: 0 0 0 3px rgba(52, 168, 83, 0.18);
+      }
+      .dot.yellow {
+        background: #f9ab00;
+        box-shadow: 0 0 0 3px rgba(249, 171, 0, 0.18);
+      }
+      .dot.red {
+        background: #d93025;
+        box-shadow: 0 0 0 3px rgba(217, 48, 37, 0.18);
+      }
+
+      /* ---- Status message ---- */
+      #status {
+        margin-top: 12px;
+        min-height: 18px;
+        padding: 10px 12px;
+        font-size: 12px;
+        line-height: 1.45;
+        border-radius: 10px;
+        background: rgba(128, 128, 128, 0.08);
+        opacity: 0.9;
+        white-space: pre-wrap;
+      }
+      #status:empty {
+        display: none;
+      }
+      #status.error {
+        color: #d93025;
+        background: rgba(217, 48, 37, 0.1);
+        opacity: 1;
+      }
+
+      /* ---- Footer: settings as a ghost row, not a raw link ---- */
+      .footer {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--hairline);
+      }
+      .link {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        width: 100%;
+        padding: 8px;
+        margin: -2px 0;
+        border-radius: 8px;
+        font-size: 13px;
+        color: inherit;
+        opacity: 0.7;
+        cursor: pointer;
+        user-select: none;
+        transition: background-color 0.15s ease, opacity 0.15s ease;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .link:hover {
+          opacity: 1;
+          background: rgba(128, 128, 128, 0.08);
+        }
+      }
+      .link .gear {
+        flex: none;
+        opacity: 0.8;
+      }
+
+      /* One quiet fade on open — no movement, no stagger. A utility popup
+         is opened repeatedly and is identical each time; it should not
+         perform. The primary button in particular must never move on entry. */
+      @keyframes fade-in {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      body {
+        animation: fade-in 0.12s ease-out both;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        body {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <img class="logo" src="icons/icon128.png" alt="" />
+      <div>
+        <h1>Gemini Translator</h1>
+        <div class="subtitle">EN → RU</div>
+      </div>
+    </div>
+
+    <button id="translate">Перевести страницу</button>
+    <button id="restore" class="secondary">Показать оригинал</button>
+
+    <div class="panel">
+      <label class="toggle">
+        <span class="toggle-label"
+          >Автоперевод всего сайта
+          <span class="site" id="siteName"></span></span>
+        <input type="checkbox" id="autoSite" class="switch-input" />
+        <span class="switch" aria-hidden="true"></span>
+      </label>
+      <div id="autoInfo">
+        <span class="dot" id="dot"></span><span id="autoText"></span>
+      </div>
+    </div>
+
+    <div id="status"></div>
+
+    <div class="footer">
+      <span id="options" class="link">
+        <svg
+          class="gear"
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="3" />
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+          />
+        </svg>
+        Настройки
+      </span>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
